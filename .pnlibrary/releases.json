@@ -15,8 +15,8 @@
           "platform": "BUKKIT",
           "java": { "minimum": 17 },
           "url": "https://github.com/Dy6HiLa/pnDetector/releases/download/v1.0.0/pnDetector-1.0.0.jar",
-          "sha256": "99252c504d0a36e87b773e6896626746edde2de08349bb129fcc92ff340433e0",
-          "size": 387892
+          "sha256": "f763085a89c2615cb59332138cced80dcc624fcda4db89c52e74e6e3e353d468",
+          "size": 388025
         }
       ]
     }

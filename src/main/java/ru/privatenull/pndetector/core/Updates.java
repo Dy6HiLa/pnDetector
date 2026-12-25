@@ -12,6 +12,7 @@ public final class Updates {
         PluginRegistration registration = PnLibraryProvider.get().getPlugins().register(plugin);
         try {
             registration.registerModule("pndetector", builder -> builder
+                    .metrics(metrics -> metrics.bStats(36280))
                     .updates("Dy6HiLa", "pnDetector", updater -> updater
                             .supportedApi(3, 3)
                             .configurationBackup(plugin.getDataFolder().toPath(), "config.yml")));
