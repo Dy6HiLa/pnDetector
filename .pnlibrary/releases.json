@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "product": "pndetector",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "description": "Первая версия pnDetector.",
+      "changelogUrl": "https://github.com/Dy6HiLa/pnDetector/blob/main/.pnlibrary/changelogs/1.0.0.md",
+      "publishedAt": "2026-12-25T17:20:47Z",
+      "api": { "minimum": 3, "maximum": 3 },
+      "artifacts": [
+        {
+          "file": "pnDetector-1.0.0.jar",
+          "platform": "BUKKIT",
+          "java": { "minimum": 17 },
+          "url": "https://github.com/Dy6HiLa/pnDetector/releases/download/v1.0.0/pnDetector-1.0.0.jar",
+          "sha256": "3a9994d9d30f4ea52955622a47749d44a032436c1401da97f8d74de95b1c6a54",
+          "size": 340246
+        }
+      ]
+    }
+  ]
+}
