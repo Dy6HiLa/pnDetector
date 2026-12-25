@@ -448,6 +448,7 @@ public final class Menu implements Listener {
                     toggle(window, viewer, 39, "tags.percent", "Процент у оценки", "Общее подозрение: удары, движение и остальное");
                     number(window, viewer, 41, "tags.hits", "Ударов над ником", 1, 1, 10, "Сколько последних ударов показывать");
                     number(window, viewer, 43, "alerts.cooldown-seconds", "Пауза уведомлений", 1, 0, 120, "Секунд на одну проверку");
+                    toggle(window, viewer, 44, "first-run-notice", "Напоминание о версии", "Это первая версия, баги и идеи - в Discord");
                 }
             }
             put(window, 49, item(Material.KNOWLEDGE_BOOK, "<white>Перечитать config.yml", NAME + "Если вы меняли файл вручную", "", LEFT + "перечитать"), click -> {

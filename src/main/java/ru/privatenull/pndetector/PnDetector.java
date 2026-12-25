@@ -55,9 +55,21 @@ public final class PnDetector extends JavaPlugin implements Listener {
     private ru.privatenull.pndetector.core.Recorder recorder;
     private ru.privatenull.pndetector.core.DayStats stats;
     private ru.privatenull.pndetector.ui.Replay replay;
+    private final Set<UUID> firstRunTold = new HashSet<>();
     private long lastTickNanos;
     private int stallTick = -1000;
     private volatile int tick;
+    private boolean libraryReady;
+    private AutoCloseable updates;
+
+    @Override
+    public void onLoad() {
+        try {
+            libraryReady = org.pnfolder.pnlibrary.bukkit.bootstrap.PnLibraryBootstrap.ensureInstalled(this, "0.1.0-dev.10");
+        } catch (Exception | LinkageError ex) {
+            getLogger().log(java.util.logging.Level.WARNING, "pnLibrary не подготовлена", ex);
+        }
+    }
 
     @Override
     public void onEnable() {
@@ -105,8 +117,22 @@ public final class PnDetector extends JavaPlugin implements Listener {
         if (!Bukkit.getOnlinePlayers().isEmpty()) {
             getLogger().info("Проверяю игроков: " + players.size() + " из " + Bukkit.getOnlinePlayers().size());
         }
+        firstRunNotice(null);
         getServer().getScheduler().runTaskTimer(this, this::serverTick, 1, 1);
         getServer().getScheduler().runTaskTimer(this, this::minute, 1200, 1200);
+        connectUpdates();
+    }
+
+    private void connectUpdates() {
+        if (libraryReady) {
+            try {
+                updates = ru.privatenull.pndetector.core.Updates.register(this);
+                return;
+            } catch (RuntimeException | LinkageError ex) {
+                getLogger().log(java.util.logging.Level.WARNING, "Не удалось подключиться к pnLibrary", ex);
+            }
+        }
+        getLogger().warning("Автообновление выключено, античит работает без него.");
     }
 
     private void upgradeConfig() {
@@ -144,6 +170,14 @@ public final class PnDetector extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (updates != null) {
+            try {
+                updates.close();
+            } catch (Exception | LinkageError ex) {
+                getLogger().log(java.util.logging.Level.FINE, "pnLibrary уже отключена", ex);
+            }
+            updates = null;
+        }
         if (menu != null) menu.closeAll();
         if (replay != null) replay.stopAll();
         if (watch != null) watch.stopAll();
@@ -373,8 +407,22 @@ public final class PnDetector extends JavaPlugin implements Listener {
         }
     }
 
+    private void firstRunNotice(Player only) {
+        if (!getConfig().getBoolean("first-run-notice", true)) return;
+        var message = messages.firstRun();
+        if (message == null) return;
+        if (only == null) {
+            getLogger().info("pnDetector " + getDescription().getVersion()
+                    + ": первая версия плагина. Нашли баг или есть идея - напишите нам в Discord: " + getConfig().getString("messages.discord", "").strip());
+            for (Player staff : Bukkit.getOnlinePlayers()) if (staff(staff) && firstRunTold.add(staff.getUniqueId())) staff.sendMessage(message);
+        } else if (firstRunTold.add(only.getUniqueId())) {
+            only.sendMessage(message);
+        }
+    }
+
     private void track(Player player) {
         grant(player);
+        if (staff(player)) firstRunNotice(player);
         if (exempt(player)) return;
         if (player.getUniqueId().getMostSignificantBits() == 0) return;
         PlayerData data = new PlayerData(player, Compat.protocol(player), tap.hasTickEnd(), Compat.pingsReachOldClients());

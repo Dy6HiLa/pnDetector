@@ -194,6 +194,12 @@ public final class Messages {
                 .hoverEvent(Component.text(hint, TextColor.fromHexString(color)));
     }
 
+    public Component firstRun() {
+        String discord = text("discord").strip();
+        if (discord.isEmpty()) return null;
+        return parse(text("first-run"), Placeholder.component("prefix", prefix()), Placeholder.unparsed("discord", discord));
+    }
+
     public Component ban(String player, String reason, java.util.Date until) {
         String discord = text("discord").strip();
         String screen = text("ban") + (discord.isEmpty() ? "" : "<newline>" + text("ban-appeal"));
